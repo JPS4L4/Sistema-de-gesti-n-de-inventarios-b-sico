@@ -106,7 +106,7 @@ export function InventoryForm({ onAdd }: InventoryFormProps) {
             type="number"
             min="0"
             step="1"
-            value={product.price}
+            placeholder="0"
             onChange={(event) => handleChange('price', Number(event.target.value))}
           />
         </label>
@@ -116,7 +116,7 @@ export function InventoryForm({ onAdd }: InventoryFormProps) {
             type="number"
             min="0"
             step="1"
-            value={product.stock}
+            placeholder="0"
             onChange={(event) => handleChange('stock', Number(event.target.value))}
           />
         </label>
