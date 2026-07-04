@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import type { InventorySummary, NewProductData, Product } from '../types'
-import { initialProducts } from '../data/initialInventory'
+import { fetchProducts } from '../data/initialInventory'
 
 function createProduct(data: NewProductData): Product {
   const id = typeof crypto !== 'undefined' && 'randomUUID' in crypto
@@ -19,18 +19,22 @@ function todayLabel() {
 }
 
 export function useInventory() {
-  const [products, setProducts] = useState<Product[]>(initialProducts)
+  const [products, setProducts] = useState<Product[]>([])
+  const [isLoading, setIsLoading] = useState(true)
+  const [error, setError] = useState<string | null>(null)
+
+  useEffect(() => {
+    fetchProducts()
+      .then(setProducts)
+      .catch(() => setError('No se pudieron cargar los productos.'))
+      .finally(() => setIsLoading(false))
+  }, [])
 
   const summary = useMemo<InventorySummary>(() => {
-    const totalValue = products.reduce((total, product) => total + product.price * product.stock, 0)
-    const totalCount = products.reduce((total, product) => total + product.stock, 0)
-    const lowStockCount = products.filter((product) => product.stock <= 5).length
-
-    return {
-      totalCount,
-      totalValue,
-      lowStockCount,
-    }
+    const totalValue = products.reduce((total, p) => total + p.price * p.stock, 0)
+    const totalCount = products.reduce((total, p) => total + p.stock, 0)
+    const lowStockCount = products.filter((p) => p.stock <= 5).length
+    return { totalCount, totalValue, lowStockCount }
   }, [products])
 
   function addProduct(data: NewProductData) {
@@ -39,15 +43,11 @@ export function useInventory() {
 
   function updateProduct(productId: string, changes: Partial<NewProductData>) {
     setProducts((current) =>
-      current.map((product) => {
-        if (product.id !== productId) return product
-
-        return {
-          ...product,
-          ...changes,
-          lastUpdated: todayLabel(),
-        }
-      }),
+      current.map((product) =>
+        product.id !== productId
+          ? product
+          : { ...product, ...changes, lastUpdated: todayLabel() }
+      )
     )
   }
 
@@ -55,14 +55,12 @@ export function useInventory() {
     setProducts((current) =>
       current.map((product) => {
         if (product.id !== productId) return product
-
-        const newStock = Math.max(product.stock + delta, 0)
         return {
           ...product,
-          stock: newStock,
+          stock: Math.max(product.stock + delta, 0),
           lastUpdated: todayLabel(),
         }
-      }),
+      })
     )
   }
 
@@ -71,12 +69,14 @@ export function useInventory() {
   }
 
   function removeProduct(productId: string) {
-    setProducts((current) => current.filter((product) => product.id !== productId))
+    setProducts((current) => current.filter((p) => p.id !== productId))
   }
 
   return {
     products,
     summary,
+    isLoading,   // <-- nuevo
+    error,       // <-- nuevo
     addProduct,
     updateProduct,
     updateStock,

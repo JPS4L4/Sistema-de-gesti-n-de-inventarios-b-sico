@@ -7,7 +7,7 @@ import { useInventory } from '../hooks/useInventory'
 type ViewMode = 'home' | 'dashboard' | 'analytics'
 
 export function InventoryDashboard() {
-  const { products, summary, addProduct, updateProduct, updateStock, removeProduct } = useInventory()
+  const { products, summary, isLoading, error, addProduct, updateProduct, updateStock, removeProduct } = useInventory()
   const [activeView, setActiveView] = useState<ViewMode>('home')
 
   const recentProducts = products.slice(0, 4)
@@ -43,6 +43,18 @@ export function InventoryDashboard() {
   const maxCategoryValue = Math.max(...categoryData.map((item) => item.value), 1)
   const maxStockValue = Math.max(...stockChartData.map((item) => item.stock), 1)
 
+  if (isLoading) return (
+  <main className="inventory-dashboard">
+    <p className="loading-state">Cargando productos desde la API...</p>
+  </main>
+)
+
+if (error) return (
+  <main className="inventory-dashboard">
+    <p className="error-state">{error}</p>
+  </main>
+)
+  
   return (
     <main className="inventory-dashboard">
       <header className="dashboard-header">
@@ -152,8 +164,6 @@ export function InventoryDashboard() {
         </section>
       ) : activeView === 'dashboard' ? (
         <>
-          <InventoryStats summary={summary} />
-
           <div className="dashboard-stack">
             <InventoryForm onAdd={addProduct} />
             <InventoryTable
@@ -165,6 +175,7 @@ export function InventoryDashboard() {
           </div>
         </>
       ) : (
+
         <section className="analytics-view">
           <div className="hero-panel analytics-hero">
             <div>
@@ -187,6 +198,8 @@ export function InventoryDashboard() {
               </div>
             </div>
           </div>
+
+          <InventoryStats summary={summary} products={products}/>
 
           <div className="analytics-grid">
             <article className="home-card chart-card">

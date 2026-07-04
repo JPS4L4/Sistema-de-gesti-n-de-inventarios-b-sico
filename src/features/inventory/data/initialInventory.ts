@@ -1,54 +1,35 @@
-import type { Product } from '../types'
+interface Product {
+  id: string
+  name: string
+  category: string
+  price: number
+  stock: number
+  supplier: string
+  sku: string
+  lastUpdated: string
+}
 
-export const initialProducts: Product[] = [
-  {
-    id: 'prod-001',
-    name: 'Portátil Ultralight X200',
-    category: 'Computadoras',
-    price: 1420,
-    stock: 18,
-    supplier: 'TechGlobal',
-    sku: 'UGL-X200',
-    lastUpdated: '2026-06-01',
-  },
-  {
-    id: 'prod-002',
-    name: 'Monitor 27" QHD',
-    category: 'Monitores',
-    price: 360,
-    stock: 7,
-    supplier: 'ScreenPro',
-    sku: 'SP-QHD27',
-    lastUpdated: '2026-06-10',
-  },
-  {
-    id: 'prod-003',
-    name: 'Routers Mesh AX5400',
-    category: 'Redes',
-    price: 189,
-    stock: 24,
-    supplier: 'NetWave',
-    sku: 'NW-AX5400',
-    lastUpdated: '2026-06-12',
-  },
-  {
-    id: 'prod-004',
-    name: 'Teclado mecánico RGB',
-    category: 'Periféricos',
-    price: 89,
-    stock: 12,
-    supplier: 'KeyMasters',
-    sku: 'KM-RGB60',
-    lastUpdated: '2026-06-07',
-  },
-  {
-    id: 'prod-005',
-    name: 'Disco SSD NVMe 1TB',
-    category: 'Almacenamiento',
-    price: 129,
-    stock: 5,
-    supplier: 'StorageWorks',
-    sku: 'SW-NV1TB',
-    lastUpdated: '2026-06-15',
-  },
-]
+
+export async function fetchProducts(): Promise<Product[]> {
+  const techCategories = ['smartphones', 'laptops', 'tablets', 'mobile-accessories']
+
+  const responses = await Promise.all(
+    techCategories.map((cat) =>
+      fetch(`https://dummyjson.com/products/category/${cat}?limit=5&select=title,price,stock,brand,category,sku`)
+        .then((res) => res.json())
+    )
+  )
+
+  const allItems = responses.flatMap((data) => data.products)
+
+  return allItems.map((item: any) => ({
+    id: `prod-${String(item.id).padStart(3, '0')}`,
+    name: item.title,
+    category: item.category,
+    price: item.price,
+    stock: item.stock,
+    supplier: item.brand,
+    sku: item.sku,
+    lastUpdated: new Date().toISOString().split('T')[0],
+  }))
+}
