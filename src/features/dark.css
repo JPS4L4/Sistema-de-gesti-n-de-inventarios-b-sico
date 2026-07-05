@@ -1,0 +1,373 @@
+:root.dark {
+    --inventory-bg: #0f172a;
+    --inventory-panel: #1e293b;
+    --inventory-border: #334155;
+    --inventory-text: #f1f5f9;
+    --inventory-muted: #94a3b8;
+    --inventory-shadow: rgba(0, 0, 0, 0.4) 0 10px 30px -12px;
+}
+
+/* Ajustes puntuales que no cubren las variables */
+:root.dark .dashboard-header {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    border-color: #334155;
+}
+
+:root.dark .hero-panel {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    border-color: #334155;
+}
+
+:root.dark .toggle-pill {
+    color: #94a3b8;
+}
+
+:root.dark .inventory-form {
+    background: linear-gradient(135deg, #1e293b 0%, #0f172a 100%);
+    border-color: #334155;
+}
+
+:root.dark .inventory-form input,
+:root.dark .inventory-form select,
+:root.dark .inventory-table input,
+:root.dark .inventory-table select {
+    background: #0f172a;
+    border-color: #334155;
+    color: #f1f5f9;
+}
+
+:root.dark .search-input {
+    background: #1e293b;
+    border-color: #334155;
+    color: #f1f5f9;
+}
+
+:root.dark .inventory-table tbody tr:hover {
+    background: #263348;
+}
+
+:root.dark .inventory-table tbody tr.row--editing {
+    background: #1a2744;
+}
+
+:root.dark .mini-stat {
+    background: #1e293b;
+    border-color: #334155;
+}
+
+:root.dark .home-card {
+    background: #1e293b;
+    border-color: #334155;
+}
+
+:root.dark .sku-code {
+    background: #0f172a;
+    border-color: #334155;
+    color: #94a3b8;
+}
+
+:root.dark .form-drawer {
+    background: linear-gradient(135deg, #1a2744 0%, #1e293b 100%);
+    border-color: #334155;
+}
+
+:root.dark .auth-card {
+    background: rgba(30, 41, 59, 0.96);
+    border-color: #334155;
+}
+
+:root.dark .auth-card h2,
+:root.dark .auth-form label {
+    color: #f1f5f9;
+}
+
+:root.dark .auth-form input {
+    background: #0f172a;
+    border-color: #334155;
+    color: #f1f5f9;
+}
+
+:root.dark .history-panel {
+    background: #1e293b;
+    border-color: #334155;
+}
+
+:root.dark .movement-item:hover {
+    background: #263348;
+}
+
+:root.dark .stat-card {
+    background: #1e293b;
+    border-color: #334155;
+}
+
+:root.dark .chart-card {
+    background: #1e293b;
+    border-color: #334155;
+}
+
+/* ── Fixes modo oscuro ── */
+
+/* Mini stat alerta */
+:root.dark .mini-stat--alert {
+    background: linear-gradient(135deg, #2d1515 0%, #1e293b 100%) !important;
+    border-color: #7f1d1d !important;
+}
+
+/* Stock badges en home */
+:root.dark .stock-badge {
+    background: #14532d;
+    color: #4ade80;
+}
+
+:root.dark .stock-badge--low {
+    background: #7f1d1d;
+    color: #fca5a5;
+}
+
+/* Botones +/− de stock */
+:root.dark .stock-btn {
+    background: #1e293b;
+    border-color: #475569;
+    color: #f1f5f9;
+}
+
+:root.dark .stock-btn:hover:not(:disabled) {
+    background: #263348;
+    border-color: #60a5fa;
+    color: #60a5fa;
+}
+
+/* Input delta de stock */
+:root.dark .stock-delta {
+    background: #0f172a !important;
+    border-color: #475569 !important;
+    color: #f1f5f9 !important;
+}
+
+/* SKU sin salto de línea */
+.sku-code {
+    white-space: nowrap;
+}
+
+:root.dark .sku-code {
+    background: #0f172a;
+    border-color: #475569;
+    color: #64748b;
+}
+
+/* Botón secundario "Ver gráficos" */
+:root.dark .secondary-action {
+    background: #1e293b;
+    border-color: #475569;
+    color: #f1f5f9;
+}
+
+:root.dark .secondary-action:hover {
+    border-color: #60a5fa;
+    color: #60a5fa;
+}
+
+/* Thead de la tabla */
+:root.dark .inventory-table thead tr {
+    background: #0f172a;
+}
+
+:root.dark .inventory-table th {
+    color: #64748b;
+}
+
+/* Separadores de filas */
+:root.dark .inventory-table td {
+    border-color: #1e3a5f20;
+}
+
+:root.dark .inventory-table tbody tr:last-child td {
+    border-bottom: none;
+}
+
+/* Celda de producto — asegura que el nombre se vea */
+:root.dark .product-cell-info strong {
+    color: #f1f5f9;
+}
+
+:root.dark .product-cell-info small {
+    color: #475569;
+}
+
+/* Placeholder del thumb */
+:root.dark .product-thumb.placeholder {
+    background: linear-gradient(135deg, #1e3a5f, #1e293b);
+    color: #60a5fa;
+}
+
+/* Category badge — ajuste de contraste */
+:root.dark .category-badge {
+    opacity: 0.85;
+}
+
+/* Paginador */
+:root.dark .page-btn {
+    background: #1e293b;
+    border-color: #334155;
+    color: #94a3b8;
+}
+
+:root.dark .page-btn:hover:not(:disabled) {
+    background: #263348;
+    border-color: #60a5fa;
+    color: #60a5fa;
+}
+
+:root.dark .page-btn--active {
+    background: linear-gradient(135deg, #2563eb, #3b82f6);
+    color: white;
+    border-color: transparent;
+}
+
+/* Botones de acción en tabla */
+:root.dark .action-btn--edit {
+    background: #1e293b;
+    border-color: #334155;
+    color: #94a3b8;
+}
+
+:root.dark .action-btn--edit:hover {
+    background: #1a2744;
+    border-color: #60a5fa;
+    color: #60a5fa;
+}
+
+:root.dark .action-btn--delete {
+    background: #1e293b;
+    border-color: #7f1d1d;
+    color: #fca5a5;
+}
+
+:root.dark .action-btn--delete:hover {
+    background: #2d1515;
+}
+
+:root.dark .action-btn--cancel {
+    background: #1e293b;
+    border-color: #334155;
+    color: #64748b;
+}
+
+/* Inputs de edición en tabla */
+:root.dark .cell-input {
+    background: #0f172a;
+    border-color: #334155;
+    color: #f1f5f9;
+}
+
+:root.dark .cell-select {
+    background: #0f172a;
+    border-color: #334155;
+    color: #f1f5f9;
+}
+
+/* Botones export e historial */
+:root.dark .btn-export,
+:root.dark .btn-history {
+    background: #1e293b;
+    border-color: #334155;
+    color: #94a3b8;
+}
+
+:root.dark .btn-export:hover {
+    border-color: #4ade80;
+    color: #4ade80;
+    background: #14532d20;
+}
+
+:root.dark .btn-history:hover,
+:root.dark .btn-history--active {
+    border-color: #a78bfa;
+    color: #a78bfa;
+    background: #2e1065;
+}
+
+/* Toolbar de búsqueda */
+:root.dark .btn-add-product--active {
+    background: #1e293b;
+    border-color: #334155;
+    color: #94a3b8;
+}
+
+/* Empty states */
+:root.dark .table-empty p,
+:root.dark .history-empty p {
+    color: #f1f5f9;
+}
+
+/* Preview list separadores */
+:root.dark .preview-list li {
+    border-color: #334155;
+}
+
+/* Topbar de tabla */
+:root.dark .table-topbar {
+    border-color: #334155;
+}
+
+/* Confirm dialog */
+:root.dark .confirm-dialog {
+    background: #1e293b;
+    border-color: #334155;
+}
+
+:root.dark .confirm-title {
+    color: #f1f5f9;
+}
+
+:root.dark .confirm-message {
+    color: #94a3b8;
+}
+
+:root.dark .confirm-btn--cancel {
+    background: #0f172a;
+    border-color: #334155;
+    color: #f1f5f9;
+}
+
+/* Toasts */
+:root.dark .toast {
+    background: #1e293b;
+    border-color: #334155;
+    color: #f1f5f9;
+}
+
+:root.dark .toast--success {
+    border-color: #166534;
+    background: #14532d20;
+}
+
+:root.dark .toast--error {
+    border-color: #7f1d1d;
+    background: #2d151520;
+}
+
+:root.dark .toast--warning {
+    border-color: #78350f;
+    background: #2d1f0520;
+}
+
+:root.dark .dashboard-toggle{
+    background: #2d1f0520;
+    color: white;
+    border: 1px solid #8a8a8a;
+    box-shadow: 0 10px 25px -20px rgba(37, 99, 235, 0.7);
+}
+
+:root.dark .action-btn--save{
+    background: #1e293b;
+    border-color: #334155;
+    color: #94a3b8;
+}
+
+:root.dark .action-btn--save :hover{
+    background: #1e293b;
+    border-color: #00ad3a;
+    color: #00ad3a;
+}

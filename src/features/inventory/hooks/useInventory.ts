@@ -18,12 +18,33 @@ function todayLabel() {
   return new Date().toISOString().slice(0, 10)
 }
 
+const STORAGE_KEY = 'inventory-products'
+
 export function useInventory() {
-  const [products, setProducts] = useState<Product[]>([])
+  const [products, setProducts] = useState<Product[]>(() => {
+    try {
+      const saved = localStorage.getItem(STORAGE_KEY)
+      return saved ? JSON.parse(saved) : []
+    } catch {
+      return []
+    }
+  })
   const [isLoading, setIsLoading] = useState(true)
   const [error, setError] = useState<string | null>(null)
 
+  // Sincronizar a localStorage en cada cambio
   useEffect(() => {
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(products))
+  }, [products])
+
+  // Cargar API solo si no hay datos guardados
+  useEffect(() => {
+    const saved = localStorage.getItem(STORAGE_KEY)
+    if (saved && JSON.parse(saved).length > 0) {
+      setIsLoading(false)
+      return
+    }
+
     fetchProducts()
       .then(setProducts)
       .catch(() => setError('No se pudieron cargar los productos.'))
@@ -72,15 +93,26 @@ export function useInventory() {
     setProducts((current) => current.filter((p) => p.id !== productId))
   }
 
+  // Útil para testing o botón "Resetear datos"
+  function resetProducts() {
+    localStorage.removeItem(STORAGE_KEY)
+    setIsLoading(true)
+    fetchProducts()
+      .then(setProducts)
+      .catch(() => setError('No se pudieron cargar los productos.'))
+      .finally(() => setIsLoading(false))
+  }
+
   return {
     products,
     summary,
-    isLoading,   // <-- nuevo
-    error,       // <-- nuevo
+    isLoading,
+    error,
     addProduct,
     updateProduct,
     updateStock,
     restockProduct,
     removeProduct,
+    resetProducts, // opcional, útil para el demo
   }
 }

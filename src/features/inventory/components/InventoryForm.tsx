@@ -17,76 +17,62 @@ const initialForm: NewProductData = {
 
 const categories = ['Computadoras', 'Monitores', 'Redes', 'Periféricos', 'Almacenamiento']
 
-function createEmptyForm(): NewProductData {
-  return { ...initialForm }
-}
-
 export function InventoryForm({ onAdd }: InventoryFormProps) {
-  const [product, setProduct] = useState<NewProductData>(() => createEmptyForm())
+  const [product, setProduct] = useState<NewProductData>({ ...initialForm })
 
-  const canSubmit = product.name.trim() !== '' && product.sku.trim() !== '' && product.supplier.trim() !== '' && product.price > 0
+  const canSubmit =
+    product.name.trim() !== '' &&
+    product.sku.trim() !== '' &&
+    product.supplier.trim() !== '' &&
+    product.price > 0
 
   function handleChange(field: keyof NewProductData, value: string | number) {
-    setProduct((current) => ({ ...current, [field]: value }))
+    setProduct((cur) => ({ ...cur, [field]: value }))
   }
 
-  function handleImageUpload(event: React.ChangeEvent<HTMLInputElement>) {
-    const file = event.target.files?.[0]
-
+  function handleImageUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0]
     if (!file) return
-
     const reader = new FileReader()
     reader.onload = () => {
-      if (typeof reader.result === 'string') {
-        handleChange('imageUrl', reader.result)
-      }
+      if (typeof reader.result === 'string') handleChange('imageUrl', reader.result)
     }
-    reader.onerror = () => {
-      window.alert('No se pudo cargar la imagen.')
-    }
+    reader.onerror = () => window.alert('No se pudo cargar la imagen.')
     reader.readAsDataURL(file)
   }
 
-  function handleSubmit(event: React.FormEvent<HTMLFormElement>) {
-    event.preventDefault()
+  function handleSubmit(e: React.FormEvent<HTMLFormElement>) {
+    e.preventDefault()
     if (!canSubmit) return
-
     onAdd(product)
-    setProduct(createEmptyForm())
+    setProduct({ ...initialForm })
   }
 
   return (
     <form className="inventory-form" onSubmit={handleSubmit}>
-      <h2>Registrar nuevo producto</h2>
       <div className="form-grid">
         <label>
           Nombre del producto
           <input
             type="text"
             value={product.name}
-            onChange={(event) => handleChange('name', event.target.value)}
-            placeholder="Portátil, monitor, router..."
+            onChange={(e) => handleChange('name', e.target.value)}
+            placeholder="Ej. MacBook Pro 14"
           />
         </label>
         <label>
           Categoría
-          <select value={product.category} onChange={(event) => handleChange('category', event.target.value)}>
-            {categories.map((category) => (
-              <option key={category} value={category}>
-                {category}
-              </option>
-            ))}
+          <select value={product.category} onChange={(e) => handleChange('category', e.target.value)}>
+            {categories.map((c) => <option key={c} value={c}>{c}</option>)}
           </select>
         </label>
-      </div>
-      <div className="form-grid">
         <label>
           SKU
           <input
             type="text"
             value={product.sku}
-            onChange={(event) => handleChange('sku', event.target.value)}
-            placeholder="Código de inventario"
+            onChange={(e) => handleChange('sku', e.target.value)}
+            placeholder="Código único de inventario"
           />
         </label>
         <label>
@@ -94,47 +80,50 @@ export function InventoryForm({ onAdd }: InventoryFormProps) {
           <input
             type="text"
             value={product.supplier}
-            onChange={(event) => handleChange('supplier', event.target.value)}
-            placeholder="Proveedor"
+            onChange={(e) => handleChange('supplier', e.target.value)}
+            placeholder="Nombre del proveedor"
           />
         </label>
-      </div>
-      <div className="form-grid compact-grid">
-        <label className="field-price">
-          Precio unitario
+        <label>
+          Precio unitario (USD)
+          <input
+            type="number"
+            min="0"
+            step="0.01"
+            placeholder="0.00"
+            value={product.price || ''}
+            onChange={(e) => handleChange('price', Number(e.target.value))}
+          />
+        </label>
+        <label>
+          Stock inicial
           <input
             type="number"
             min="0"
             step="1"
             placeholder="0"
-            onChange={(event) => handleChange('price', Number(event.target.value))}
-          />
-        </label>
-        <label className="field-stock">
-          Stock
-          <input
-            type="number"
-            min="0"
-            step="1"
-            placeholder="0"
-            onChange={(event) => handleChange('stock', Number(event.target.value))}
+            value={product.stock || ''}
+            onChange={(e) => handleChange('stock', Number(e.target.value))}
           />
         </label>
       </div>
-      <label>
-        Imagen del producto
+
+      <label className="form-label-file">
+        Imagen del producto (opcional)
         <input type="file" accept="image/*" onChange={handleImageUpload} />
       </label>
-      {product.imageUrl ? (
+
+      {product.imageUrl && (
         <div className="image-preview">
-          <img src={product.imageUrl} alt="Vista previa del producto" />
+          <img src={product.imageUrl} alt="Vista previa" />
           <button type="button" className="secondary" onClick={() => handleChange('imageUrl', '')}>
             Quitar imagen
           </button>
         </div>
-      ) : null}
+      )}
+
       <button type="submit" disabled={!canSubmit}>
-        Añadir producto
+        Guardar producto
       </button>
     </form>
   )

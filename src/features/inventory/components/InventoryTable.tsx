@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useState, useRef } from 'react'
 import type { NewProductData, Product } from '../types'
 
 interface InventoryTableProps {
@@ -9,34 +9,97 @@ interface InventoryTableProps {
 }
 
 const categories = ['Computadoras', 'Monitores', 'Redes', 'Periféricos', 'Almacenamiento']
+const PAGE_SIZE = 10
 
 type EditableProductData = Partial<NewProductData>
 
-export function InventoryTable({ products, onAdjustStock, onUpdate, onRemove }: InventoryTableProps) {
-  const [editingId, setEditingId] = useState<string | null>(null)
-  const [draft, setDraft] = useState<EditableProductData>({})
-  const [adjustments, setAdjustments] = useState<Record<string, number>>({})
+const CATEGORY_COLORS: Record<string, string> = {
+  Computadoras:   '#dbeafe|#1d4ed8',
+  Monitores:      '#ede9fe|#6d28d9',
+  Redes:          '#dcfce7|#15803d',
+  Periféricos:    '#fef3c7|#b45309',
+  Almacenamiento: '#fce7f3|#be185d',
+}
 
-  function startEdit(product: Product) {
-    setEditingId(product.id)
-    setDraft({
-      name: product.name,
-      category: product.category,
-      sku: product.sku,
-      supplier: product.supplier,
-      price: product.price,
-      stock: product.stock,
-      imageUrl: product.imageUrl ?? '',
-    })
+function CategoryBadge({ category }: { category: string }) {
+  const [bg, color] = (CATEGORY_COLORS[category] ?? '#f1f5f9|#475569').split('|')
+  return (
+    <span className="category-badge" style={{ background: bg, color }}>
+      {category}
+    </span>
+  )
+}
+
+function StockIndicator({ stock }: { stock: number }) {
+  const level = stock === 0 ? 'out' : stock <= 5 ? 'low' : 'ok'
+  const label = { out: 'Agotado', low: 'Stock bajo', ok: 'En stock' }[level]
+  return (
+    <span className={`stock-indicator stock-indicator--${level}`}>
+      <span className="stock-dot" />
+      {label}
+    </span>
+  )
+}
+
+export function InventoryTable({ products, onAdjustStock, onUpdate, onRemove }: InventoryTableProps) {
+  const [editingId, setEditingId]   = useState<string | null>(null)
+  const [draft, setDraft]           = useState<EditableProductData>({})
+  const [adjustments, setAdjustments] = useState<Record<string, number>>({})
+  const [page, setPage]             = useState(1)
+
+  // Drag-to-scroll
+  const scrollRef  = useRef<HTMLDivElement>(null)
+  const dragState  = useRef({ active: false, startX: 0, startY: 0, scrollLeft: 0, scrollTop: 0 })
+
+  function onMouseDown(e: React.MouseEvent) {
+    const el = scrollRef.current
+    if (!el) return
+    dragState.current = { active: true, startX: e.pageX, startY: e.pageY, scrollLeft: el.scrollLeft, scrollTop: el.scrollTop }
+    el.style.cursor = 'grabbing'
+    el.style.userSelect = 'none'
   }
 
-  function cancelEdit() {
+  function onMouseMove(e: React.MouseEvent) {
+    const s = dragState.current
+    const el = scrollRef.current
+    if (!s.active || !el) return
+    el.scrollLeft = s.scrollLeft - (e.pageX - s.startX)
+    el.scrollTop  = s.scrollTop  - (e.pageY - s.startY)
+  }
+
+  function onMouseUp() {
+    const el = scrollRef.current
+    if (!el) return
+    dragState.current.active = false
+    el.style.cursor = 'grab'
+    el.style.userSelect = ''
+  }
+
+  // Paginación
+  const totalPages  = Math.max(1, Math.ceil(products.length / PAGE_SIZE))
+  const safePage    = Math.min(page, totalPages)
+  const paginated   = products.slice((safePage - 1) * PAGE_SIZE, safePage * PAGE_SIZE)
+
+  function goTo(p: number) {
+    setPage(Math.max(1, Math.min(p, totalPages)))
     setEditingId(null)
     setDraft({})
   }
 
+  // Edición
+  function startEdit(product: Product) {
+    setEditingId(product.id)
+    setDraft({
+      name: product.name, category: product.category, sku: product.sku,
+      supplier: product.supplier, price: product.price, stock: product.stock,
+      imageUrl: product.imageUrl ?? '',
+    })
+  }
+
+  function cancelEdit() { setEditingId(null); setDraft({}) }
+
   function handleDraftChange(field: keyof NewProductData, value: string | number) {
-    setDraft((current) => ({ ...current, [field]: value }))
+    setDraft((cur) => ({ ...cur, [field]: value }))
   }
 
   function saveEdit(productId: string) {
@@ -46,173 +109,236 @@ export function InventoryTable({ products, onAdjustStock, onUpdate, onRemove }: 
   }
 
   function handleAdjustmentInput(productId: string, value: string) {
-    const numericValue = Number(value)
-    const safeValue = Number.isFinite(numericValue) && numericValue > 0 ? numericValue : 1
-
-    setAdjustments((current) => ({ ...current, [productId]: safeValue }))
+    const n = Number(value)
+    setAdjustments((cur) => ({ ...cur, [productId]: Number.isFinite(n) && n > 0 ? n : 1 }))
   }
 
-  function handleRemove(productId: string) {
-    const confirmed = window.confirm('¿Deseas eliminar este producto del inventario?')
-    if (confirmed) {
-      onRemove(productId)
-    }
+  // Páginas a mostrar en el paginador
+  function pageNumbers(): (number | '…')[] {
+    if (totalPages <= 7) return Array.from({ length: totalPages }, (_, i) => i + 1)
+    const pages: (number | '…')[] = [1]
+    if (safePage > 3) pages.push('…')
+    for (let i = Math.max(2, safePage - 1); i <= Math.min(totalPages - 1, safePage + 1); i++) pages.push(i)
+    if (safePage < totalPages - 2) pages.push('…')
+    pages.push(totalPages)
+    return pages
+  }
+
+  if (products.length === 0) {
+    return (
+      <section className="inventory-table">
+        <div className="table-empty">
+          <span className="table-empty-icon">📦</span>
+          <p>No hay productos que mostrar.</p>
+          <small>Agrega un producto o ajusta los filtros de búsqueda.</small>
+        </div>
+      </section>
+    )
   }
 
   return (
     <section className="inventory-table">
-      <h2>Productos en inventario</h2>
-      <div className="table-scroll">
+
+      {/* Cabecera de la tabla: título + paginador */}
+      <div className="table-topbar">
+        <div className="table-meta">
+          <span className="table-count">
+            {products.length} producto{products.length !== 1 ? 's' : ''}
+          </span>
+          <span className="table-page-info">
+            Página {safePage} de {totalPages}
+          </span>
+        </div>
+
+        <div className="pagination">
+          <button
+            className="page-btn page-btn--arrow"
+            onClick={() => goTo(safePage - 1)}
+            disabled={safePage === 1}
+            aria-label="Página anterior"
+          >
+            ‹
+          </button>
+
+          {pageNumbers().map((p, i) =>
+            p === '…' ? (
+              <span key={`ellipsis-${i}`} className="page-ellipsis">…</span>
+            ) : (
+              <button
+                key={p}
+                className={`page-btn ${safePage === p ? 'page-btn--active' : ''}`}
+                onClick={() => goTo(p as number)}
+              >
+                {p}
+              </button>
+            )
+          )}
+
+          <button
+            className="page-btn page-btn--arrow"
+            onClick={() => goTo(safePage + 1)}
+            disabled={safePage === totalPages}
+            aria-label="Página siguiente"
+          >
+            ›
+          </button>
+        </div>
+      </div>
+
+      {/* Tabla con drag-to-scroll */}
+      <div
+        ref={scrollRef}
+        className="table-scroll"
+        style={{ cursor: 'grab' }}
+        onMouseDown={onMouseDown}
+        onMouseMove={onMouseMove}
+        onMouseUp={onMouseUp}
+        onMouseLeave={onMouseUp}
+      >
         <table>
           <thead>
             <tr>
-              <th>Imagen</th>
-              <th>Nombre</th>
+              <th>Producto</th>
               <th>Categoría</th>
-              <th>Stock</th>
+              <th>SKU</th>
               <th>Precio</th>
+              <th>Stock</th>
+              <th>Estado</th>
               <th>Proveedor</th>
-              <th>Última actualización</th>
+              <th>Actualizado</th>
               <th>Acciones</th>
             </tr>
           </thead>
           <tbody>
-          {products.map((product) => {
-            const currentAdjustment = adjustments[product.id] ?? 1
-            const isEditing = editingId === product.id
+            {paginated.map((product) => {
+              const adj = adjustments[product.id] ?? 1
+              const isEditing = editingId === product.id
 
-            return (
-              <tr key={product.id}>
-                <td>
-                  {product.imageUrl ? (
-                    <img className="product-thumb" src={product.imageUrl} alt={product.name} />
-                  ) : (
-                    <div className="product-thumb placeholder">📦</div>
-                  )}
-                </td>
-                <td>
-                  {isEditing ? (
-                    <div className="edit-field-stack">
-                      <input
-                        type="text"
-                        value={draft.name ?? ''}
-                        onChange={(event) => handleDraftChange('name', event.target.value)}
-                        placeholder="Nombre"
-                      />
-                      <small>ID: {product.id}</small>
-                    </div>
-                  ) : (
-                    <div className="product-name-cell">
-                      <strong>{product.name}</strong>
-                      <small>ID: {product.id}</small>
-                    </div>
-                  )}
-                </td>
-                <td>
-                  {isEditing ? (
-                    <select value={draft.category ?? 'Computadoras'} onChange={(event) => handleDraftChange('category', event.target.value)}>
-                      {categories.map((category) => (
-                        <option key={category} value={category}>
-                          {category}
-                        </option>
-                      ))}
-                    </select>
-                  ) : (
-                    product.category
-                  )}
-                </td>
-                <td>
-                  {isEditing ? (
-                    <input
-                      type="number"
-                      min="0"
-                      step="1"
-                      value={draft.stock ?? 0}
-                      onChange={(event) => handleDraftChange('stock', Number(event.target.value))}
-                    />
-                  ) : (
-                    <div className="stock-cell">
-                      <span>{product.stock}</span>
-                      <div className="stock-adjust">
-                        <button type="button" onClick={() => onAdjustStock(product.id, -currentAdjustment)}>
-                          −
-                        </button>
-                        <input
-                          type="number"
-                          min="1"
-                          step="1"
-                          inputMode="numeric"
-                          value={currentAdjustment}
-                          onChange={(event) => handleAdjustmentInput(product.id, event.target.value)}
-                        />
-                        <button type="button" onClick={() => onAdjustStock(product.id, currentAdjustment)}>
-                          +
-                        </button>
+              return (
+                <tr key={product.id} className={isEditing ? 'row--editing' : ''}>
+
+                  {/* Producto */}
+                  <td>
+                    <div className="product-cell">
+                      {product.imageUrl ? (
+                        <img className="product-thumb" src={product.imageUrl} alt={product.name} />
+                      ) : (
+                        <div className="product-thumb placeholder">
+                          {product.name.charAt(0).toUpperCase()}
+                        </div>
+                      )}
+                      <div className="product-cell-info">
+                        {isEditing ? (
+                          <input className="cell-input" type="text" value={draft.name ?? ''}
+                            onChange={(e) => handleDraftChange('name', e.target.value)}
+                            placeholder="Nombre del producto" />
+                        ) : (
+                          <strong>{product.name}</strong>
+                        )}
+                        <small>{product.id}</small>
                       </div>
                     </div>
-                  )}
-                </td>
-                <td>
-                  {isEditing ? (
-                    <input
-                      type="number"
-                      min="0"
-                      step="1"
-                      value={draft.price ?? 0}
-                      onChange={(event) => handleDraftChange('price', Number(event.target.value))}
-                    />
-                  ) : (
-                    `$${product.price.toLocaleString()}`
-                  )}
-                </td>
-                <td>
-                  {isEditing ? (
-                    <input
-                      type="text"
-                      value={draft.supplier ?? ''}
-                      onChange={(event) => handleDraftChange('supplier', event.target.value)}
-                      placeholder="Proveedor"
-                    />
-                  ) : (
-                    product.supplier
-                  )}
-                </td>
-                <td>
-                  {isEditing ? (
-                    <input
-                      type="text"
-                      value={draft.imageUrl ?? ''}
-                      onChange={(event) => handleDraftChange('imageUrl', event.target.value)}
-                      placeholder="URL de imagen"
-                    />
-                  ) : (
-                    product.lastUpdated
-                  )}
-                </td>
-                <td>
-                  {isEditing ? (
-                    <div className="actions-row">
-                      <button type="button" onClick={() => saveEdit(product.id)}>
-                        Guardar
-                      </button>
-                      <button type="button" onClick={cancelEdit}>
-                        Cancelar
-                      </button>
-                    </div>
-                  ) : (
-                    <div className="actions-row">
-                      <button type="button" onClick={() => startEdit(product)}>
-                        Editar
-                      </button>
-                      <button type="button" className="danger" onClick={() => handleRemove(product.id)}>
-                        Eliminar
-                      </button>
-                    </div>
-                  )}
-                </td>
-              </tr>
-            )
-          })}
+                  </td>
+
+                  {/* Categoría */}
+                  <td>
+                    {isEditing ? (
+                      <select className="cell-select" value={draft.category ?? 'Computadoras'}
+                        onChange={(e) => handleDraftChange('category', e.target.value)}>
+                        {categories.map((c) => <option key={c} value={c}>{c}</option>)}
+                      </select>
+                    ) : (
+                      <CategoryBadge category={product.category} />
+                    )}
+                  </td>
+
+                  {/* SKU */}
+                  <td>
+                    {isEditing ? (
+                      <input className="cell-input" type="text" value={draft.sku ?? ''}
+                        onChange={(e) => handleDraftChange('sku', e.target.value)} placeholder="SKU" />
+                    ) : (
+                      <code className="sku-code">{product.sku}</code>
+                    )}
+                  </td>
+
+                  {/* Precio */}
+                  <td>
+                    {isEditing ? (
+                      <input className="cell-input cell-input--number" type="number" min="0" step="0.01"
+                        value={draft.price ?? 0}
+                        onChange={(e) => handleDraftChange('price', Number(e.target.value))} />
+                    ) : (
+                      <span className="price-value">
+                        ${product.price.toLocaleString('es-CO', { maximumFractionDigits: 0 })}
+                      </span>
+                    )}
+                  </td>
+
+                  {/* Stock */}
+                  <td>
+                    {isEditing ? (
+                      <input className="cell-input cell-input--number" type="number" min="0"
+                        value={draft.stock ?? 0}
+                        onChange={(e) => handleDraftChange('stock', Number(e.target.value))} />
+                    ) : (
+                      <div className="stock-control">
+                        <button type="button" className="stock-btn"
+                          onClick={() => onAdjustStock(product.id, -adj)}
+                          disabled={product.stock === 0} aria-label="Reducir stock">−</button>
+                        <span className="stock-count">{product.stock}</span>
+                        <button type="button" className="stock-btn"
+                          onClick={() => onAdjustStock(product.id, adj)}
+                          aria-label="Aumentar stock">+</button>
+                        <input type="number" className="stock-delta" min="1" value={adj}
+                          onChange={(e) => handleAdjustmentInput(product.id, e.target.value)}
+                          aria-label="Cantidad a ajustar" />
+                      </div>
+                    )}
+                  </td>
+
+                  {/* Estado */}
+                  <td>
+                    <StockIndicator stock={isEditing ? (draft.stock ?? product.stock) : product.stock} />
+                  </td>
+
+                  {/* Proveedor */}
+                  <td>
+                    {isEditing ? (
+                      <input className="cell-input" type="text" value={draft.supplier ?? ''}
+                        onChange={(e) => handleDraftChange('supplier', e.target.value)}
+                        placeholder="Proveedor" />
+                    ) : (
+                      <span className="supplier-name">{product.supplier}</span>
+                    )}
+                  </td>
+
+                  {/* Última actualización */}
+                  <td>
+                    <span className="date-value">{product.lastUpdated}</span>
+                  </td>
+
+                  {/* Acciones */}
+                  <td>
+                    {isEditing ? (
+                      <div className="actions-row">
+                        <button type="button" className="action-btn action-btn--save"
+                          onClick={() => saveEdit(product.id)}>Guardar</button>
+                        <button type="button" className="action-btn action-btn--cancel"
+                          onClick={cancelEdit}>Cancelar</button>
+                      </div>
+                    ) : (
+                      <div className="actions-row">
+                        <button type="button" className="action-btn action-btn--edit"
+                          onClick={() => startEdit(product)}>✏️ Editar</button>
+                        <button type="button" className="action-btn action-btn--delete"
+                          onClick={() => onRemove(product.id)}>🗑️ Borrar</button>
+                      </div>
+                    )}
+                  </td>
+                </tr>
+              )
+            })}
           </tbody>
         </table>
       </div>
