@@ -22,7 +22,7 @@ export function InventoryDashboard() {
   const { toasts, addToast, removeToast } = useToast()
   const { dialog, confirm, cancel } = useConfirm()
   const { exportProducts } = useExportCSV()
-  const { movements, record, clearHistory, timeAgo, MOVEMENT_ICONS, MOVEMENT_LABELS } = useMovementHistory()
+  const { movements, record, clearHistory, timeAgo, MOVEMENT_ICONS } = useMovementHistory()
   const { theme, toggleTheme } = useTheme()
   const [showHistory, setShowHistory] = useState(false)
 
