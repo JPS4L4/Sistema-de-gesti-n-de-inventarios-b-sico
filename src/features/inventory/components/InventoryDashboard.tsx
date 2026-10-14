@@ -21,7 +21,7 @@ export function InventoryDashboard() {
   const [showForm, setShowForm] = useState(false)
   const [searchQuery, setSearchQuery] = useState('')
   const { toasts, addToast, removeToast } = useToast()
-  const { dialog, confirm, cancel } = useConfirm()
+  const { dialog, confirm, accept, cancel } = useConfirm()
   const { exportProducts } = useExportCSV()
   const { movements, record, clearHistory, timeAgo, MOVEMENT_ICONS } = useMovementHistory()
   const { theme, toggleTheme } = useTheme()
@@ -405,7 +405,9 @@ export function InventoryDashboard() {
     {dialog && (
   <ConfirmDialog
     message={dialog.message}
-    onConfirm={dialog.onConfirm}
+    title={dialog.title}
+    confirmLabel={dialog.confirmLabel}
+    onConfirm={accept}
     onCancel={cancel}
   />
 )}

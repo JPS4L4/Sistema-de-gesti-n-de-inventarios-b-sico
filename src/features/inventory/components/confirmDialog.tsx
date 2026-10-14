@@ -1,25 +1,43 @@
+import { Trash2 } from 'lucide-react'
+import { Dialog } from '../../../components/ui/Dialog'
+
 interface ConfirmDialogProps {
+  title?: string
   message: string
+  confirmLabel?: string
   onConfirm: () => void
   onCancel: () => void
 }
 
-export function ConfirmDialog({ message, onConfirm, onCancel }: ConfirmDialogProps) {
+export function ConfirmDialog({
+  title = 'Eliminar producto',
+  message,
+  confirmLabel = 'Eliminar',
+  onConfirm,
+  onCancel,
+}: ConfirmDialogProps) {
   return (
-    <div className="confirm-overlay" onClick={onCancel}>
-      <div className="confirm-dialog" onClick={(e) => e.stopPropagation()}>
-        <div className="confirm-icon">🗑️</div>
-        <h3 className="confirm-title">Confirmar eliminación</h3>
-        <p className="confirm-message">{message}</p>
-        <div className="confirm-actions">
-          <button className="confirm-btn confirm-btn--cancel" onClick={onCancel}>
+    <Dialog
+      size="sm"
+      title={title}
+      description={message}
+      onClose={onCancel}
+      icon={
+        <span className="dialog-icon">
+          <Trash2 size={18} aria-hidden="true" />
+        </span>
+      }
+      footer={
+        <>
+          {/* The safe action takes focus first */}
+          <button type="button" className="btn" onClick={onCancel} data-autofocus>
             Cancelar
           </button>
-          <button className="confirm-btn confirm-btn--danger" onClick={onConfirm}>
-            Sí, eliminar
+          <button type="button" className="btn btn--danger" onClick={onConfirm}>
+            {confirmLabel}
           </button>
-        </div>
-      </div>
-    </div>
+        </>
+      }
+    />
   )
 }
