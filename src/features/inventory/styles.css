@@ -1099,3 +1099,23 @@
     align-self: flex-end;
   }
 }
+
+/* ── Errores de validación ── */
+.field-error {
+  display: block;
+  margin-top: 4px;
+  color: var(--inventory-danger);
+  font-size: 0.78rem;
+  font-weight: 500;
+  white-space: normal;
+}
+
+.inventory-form input[aria-invalid="true"],
+.inventory-table input[aria-invalid="true"] {
+  border-color: var(--inventory-danger);
+}
+
+.inventory-form input[aria-invalid="true"]:focus,
+.inventory-table input[aria-invalid="true"]:focus {
+  box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.16);
+}

@@ -371,3 +371,13 @@
     border-color: #00ad3a;
     color: #00ad3a;
 }
+
+/* Errores de validación */
+:root.dark .field-error {
+    color: #f87171;
+}
+
+:root.dark .inventory-form input[aria-invalid="true"],
+:root.dark .inventory-table input[aria-invalid="true"] {
+    border-color: #f87171;
+}

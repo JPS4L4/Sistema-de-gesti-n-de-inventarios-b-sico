@@ -277,7 +277,7 @@ export function InventoryDashboard() {
           {/* Formulario colapsable */}
           {showForm && (
             <div className="form-drawer">
-              <InventoryForm onAdd={handleAddProduct} />
+              <InventoryForm products={products} onAdd={handleAddProduct} />
             </div>
           )}
 
@@ -291,6 +291,7 @@ export function InventoryDashboard() {
 
           <InventoryTable
             products={filteredProducts}
+            allProducts={products}
             onAdjustStock={(id, delta) => {
   const product = products.find((p) => p.id === id)
   updateStock(id, delta)

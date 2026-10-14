@@ -1,8 +1,12 @@
 import { useState, useRef } from 'react'
 import type { NewProductData, Product } from '../types'
+import { hasErrors, validateProduct } from '../validation'
+import type { ProductField } from '../validation'
 
 interface InventoryTableProps {
   products: Product[]
+  /** Inventario completo (sin filtros), para validar que el SKU sea único */
+  allProducts: Product[]
   onAdjustStock: (productId: string, delta: number) => void
   onUpdate: (productId: string, changes: Partial<NewProductData>) => void
   onRemove: (productId: string) => void
@@ -41,11 +45,29 @@ function StockIndicator({ stock }: { stock: number }) {
   )
 }
 
-export function InventoryTable({ products, onAdjustStock, onUpdate, onRemove }: InventoryTableProps) {
+/** Atributos de accesibilidad para un input de la fila en edición */
+function fieldA11y(errors: Partial<Record<ProductField, string>>, field: ProductField) {
+  return {
+    'aria-invalid': errors[field] ? true : undefined,
+    'aria-describedby': errors[field] ? `edit-${field}-error` : undefined,
+  }
+}
+
+function FieldError({ field, message }: { field: ProductField; message?: string }) {
+  if (!message) return null
+  return <small id={`edit-${field}-error`} className="field-error" role="alert">{message}</small>
+}
+
+function numberInputValue(value: number | undefined) {
+  return value === undefined || Number.isNaN(value) ? '' : value
+}
+
+export function InventoryTable({ products, allProducts, onAdjustStock, onUpdate, onRemove }: InventoryTableProps) {
   const [editingId, setEditingId]   = useState<string | null>(null)
   const [draft, setDraft]           = useState<EditableProductData>({})
   const [adjustments, setAdjustments] = useState<Record<string, number>>({})
   const [page, setPage]             = useState(1)
+  const [attempted, setAttempted]   = useState(false)
 
   // Drag-to-scroll
   const scrollRef  = useRef<HTMLDivElement>(null)
@@ -75,6 +97,11 @@ export function InventoryTable({ products, onAdjustStock, onUpdate, onRemove }: 
     el.style.userSelect = ''
   }
 
+  // Errores de validación de la fila en edición (tras el primer intento de guardar)
+  const errors = attempted && editingId
+    ? validateProduct(draft, { products: allProducts, currentId: editingId })
+    : {}
+
   // Paginación
   const totalPages  = Math.max(1, Math.ceil(products.length / PAGE_SIZE))
   const safePage    = Math.min(page, totalPages)
@@ -84,11 +111,13 @@ export function InventoryTable({ products, onAdjustStock, onUpdate, onRemove }: 
     setPage(Math.max(1, Math.min(p, totalPages)))
     setEditingId(null)
     setDraft({})
+    setAttempted(false)
   }
 
   // Edición
   function startEdit(product: Product) {
     setEditingId(product.id)
+    setAttempted(false)
     setDraft({
       name: product.name, category: product.category, sku: product.sku,
       supplier: product.supplier, price: product.price, stock: product.stock,
@@ -96,16 +125,19 @@ export function InventoryTable({ products, onAdjustStock, onUpdate, onRemove }: 
     })
   }
 
-  function cancelEdit() { setEditingId(null); setDraft({}) }
+  function cancelEdit() { setEditingId(null); setDraft({}); setAttempted(false) }
 
   function handleDraftChange(field: keyof NewProductData, value: string | number) {
     setDraft((cur) => ({ ...cur, [field]: value }))
   }
 
   function saveEdit(productId: string) {
+    setAttempted(true)
+    if (hasErrors(validateProduct(draft, { products: allProducts, currentId: productId }))) return
     onUpdate(productId, draft)
     setEditingId(null)
     setDraft({})
+    setAttempted(false)
   }
 
   function handleAdjustmentInput(productId: string, value: string) {
@@ -231,10 +263,11 @@ export function InventoryTable({ products, onAdjustStock, onUpdate, onRemove }: 
                         {isEditing ? (
                           <input className="cell-input" type="text" value={draft.name ?? ''}
                             onChange={(e) => handleDraftChange('name', e.target.value)}
-                            placeholder="Nombre del producto" />
+                            placeholder="Nombre del producto" {...fieldA11y(errors, 'name')} />
                         ) : (
                           <strong>{product.name}</strong>
                         )}
+                        {isEditing && <FieldError field="name" message={errors.name} />}
                         <small>{product.id}</small>
                       </div>
                     </div>
@@ -256,31 +289,36 @@ export function InventoryTable({ products, onAdjustStock, onUpdate, onRemove }: 
                   <td>
                     {isEditing ? (
                       <input className="cell-input" type="text" value={draft.sku ?? ''}
-                        onChange={(e) => handleDraftChange('sku', e.target.value)} placeholder="SKU" />
+                        onChange={(e) => handleDraftChange('sku', e.target.value)} placeholder="SKU"
+                        {...fieldA11y(errors, 'sku')} />
                     ) : (
                       <code className="sku-code">{product.sku}</code>
                     )}
+                    {isEditing && <FieldError field="sku" message={errors.sku} />}
                   </td>
 
                   {/* Precio */}
                   <td>
                     {isEditing ? (
                       <input className="cell-input cell-input--number" type="number" min="0" step="0.01"
-                        value={draft.price ?? 0}
-                        onChange={(e) => handleDraftChange('price', Number(e.target.value))} />
+                        value={numberInputValue(draft.price)}
+                        onChange={(e) => handleDraftChange('price', e.target.value === '' ? NaN : Number(e.target.value))}
+                        {...fieldA11y(errors, 'price')} />
                     ) : (
                       <span className="price-value">
                         ${product.price.toLocaleString('es-CO', { maximumFractionDigits: 0 })}
                       </span>
                     )}
+                    {isEditing && <FieldError field="price" message={errors.price} />}
                   </td>
 
                   {/* Stock */}
                   <td>
                     {isEditing ? (
                       <input className="cell-input cell-input--number" type="number" min="0"
-                        value={draft.stock ?? 0}
-                        onChange={(e) => handleDraftChange('stock', Number(e.target.value))} />
+                        value={numberInputValue(draft.stock)}
+                        onChange={(e) => handleDraftChange('stock', e.target.value === '' ? NaN : Number(e.target.value))}
+                        {...fieldA11y(errors, 'stock')} />
                     ) : (
                       <div className="stock-control">
                         <button type="button" className="stock-btn"
@@ -295,6 +333,7 @@ export function InventoryTable({ products, onAdjustStock, onUpdate, onRemove }: 
                           aria-label="Cantidad a ajustar" />
                       </div>
                     )}
+                    {isEditing && <FieldError field="stock" message={errors.stock} />}
                   </td>
 
                   {/* Estado */}
@@ -307,10 +346,11 @@ export function InventoryTable({ products, onAdjustStock, onUpdate, onRemove }: 
                     {isEditing ? (
                       <input className="cell-input" type="text" value={draft.supplier ?? ''}
                         onChange={(e) => handleDraftChange('supplier', e.target.value)}
-                        placeholder="Proveedor" />
+                        placeholder="Proveedor" {...fieldA11y(errors, 'supplier')} />
                     ) : (
                       <span className="supplier-name">{product.supplier}</span>
                     )}
+                    {isEditing && <FieldError field="supplier" message={errors.supplier} />}
                   </td>
 
                   {/* Última actualización */}
