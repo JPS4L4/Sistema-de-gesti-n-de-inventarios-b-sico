@@ -5,6 +5,7 @@ import '@fontsource-variable/geist-mono'
 import './index.css'
 import './styles/ui.css'
 import './styles/shell.css'
+import './styles/table.css'
 import App from './App.tsx'
 
 createRoot(document.getElementById('root')!).render(

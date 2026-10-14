@@ -1,4 +1,5 @@
 import type { Product } from '../types'
+import { stockLabel } from '../productMeta'
 
 function escapeCSV(value: string | number): string {
   const str = String(value)
@@ -12,7 +13,7 @@ export function useExportCSV() {
     const headers = ['ID', 'Nombre', 'Categoría', 'SKU', 'Proveedor', 'Precio', 'Stock', 'Valor total', 'Estado', 'Última actualización']
 
     const rows = products.map((p) => {
-      const status = p.stock === 0 ? 'Agotado' : p.stock <= 5 ? 'Stock bajo' : 'En stock'
+      const status = stockLabel(p.stock)
       return [
         p.id,
         p.name,
