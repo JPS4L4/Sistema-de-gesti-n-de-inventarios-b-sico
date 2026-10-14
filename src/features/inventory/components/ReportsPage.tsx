@@ -39,8 +39,12 @@ const tooltipProps = {
   itemStyle: { color: 'var(--text-muted)' },
 }
 
-function shortName(name: string) {
-  return name.split(' ').slice(0, 2).join(' ')
+const AXIS_LABEL_MAX = 24
+
+/** Keeps the start and the end of long names so near-duplicates ("... S10" vs "... S20") stay distinguishable. */
+function axisLabel(name: string) {
+  if (name.length <= AXIS_LABEL_MAX) return name
+  return `${name.slice(0, 13).trimEnd()}…${name.slice(-10).trimStart()}`
 }
 
 function ChartCard({ title, summary, children }: { title: string; summary: string; children: ReactNode }) {
@@ -61,7 +65,7 @@ export function ReportsPage({ products }: ReportsPageProps) {
     const topStock = [...products]
       .sort((a, b) => b.stock - a.stock)
       .slice(0, 6)
-      .map((p) => ({ name: shortName(p.name), stock: p.stock }))
+      .map((p) => ({ name: p.name, stock: p.stock }))
 
     const byCategory = new Map<string, { name: string; count: number; value: number }>()
     for (const p of products) {
@@ -109,7 +113,16 @@ export function ReportsPage({ products }: ReportsPageProps) {
             <BarChart data={data.topStock} layout="vertical" margin={{ top: 4, right: 16, left: 0, bottom: 0 }}>
               <CartesianGrid horizontal={false} stroke="var(--chart-grid)" />
               <XAxis type="number" tick={tick} axisLine={false} tickLine={false} />
-              <YAxis type="category" dataKey="name" tick={tick} width={104} axisLine={false} tickLine={false} />
+              <YAxis
+                type="category"
+                dataKey="name"
+                tick={tick}
+                width={152}
+                interval={0}
+                tickFormatter={axisLabel}
+                axisLine={false}
+                tickLine={false}
+              />
               <Tooltip {...tooltipProps} cursor={{ fill: 'var(--surface-2)' }} formatter={(v) => [`${v} uds`, 'Stock']} />
               <Bar dataKey="stock" fill="var(--chart-1)" radius={[0, 4, 4, 0]} maxBarSize={22} {...animation} />
             </BarChart>

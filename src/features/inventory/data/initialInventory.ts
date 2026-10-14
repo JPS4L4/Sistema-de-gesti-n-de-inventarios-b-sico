@@ -9,6 +9,7 @@ interface ApiProduct {
   stock: number
   brand: string
   sku: string
+  thumbnail?: string
 }
 
 export async function fetchProducts(): Promise<Product[]> {
@@ -16,7 +17,7 @@ export async function fetchProducts(): Promise<Product[]> {
 
   const responses = await Promise.all(
     techCategories.map((cat) =>
-      fetch(`https://dummyjson.com/products/category/${cat}?limit=5&select=title,price,stock,brand,category,sku`)
+      fetch(`https://dummyjson.com/products/category/${cat}?limit=5&select=title,price,stock,brand,category,sku,thumbnail`)
         .then((res) => res.json() as Promise<{ products: ApiProduct[] }>)
     )
   )
@@ -31,6 +32,7 @@ export async function fetchProducts(): Promise<Product[]> {
     stock: item.stock,
     supplier: item.brand,
     sku: item.sku,
+    imageUrl: item.thumbnail,
     lastUpdated: new Date().toISOString().split('T')[0],
   }))
 }

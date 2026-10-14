@@ -20,6 +20,7 @@ import { PageHeader } from '../../../components/ui/PageHeader'
 import type { NewProductData, Product } from '../types'
 import { categoryLabel, categoryOptions, formatMoney, stockLabel, stockLevel, type StockLevel } from '../productMeta'
 import { InventoryForm } from './InventoryForm'
+import { ProductThumb } from './ProductThumb'
 import { StockAdjustDialog } from './StockAdjustDialog'
 
 interface ProductsPageProps {
@@ -267,13 +268,7 @@ export function ProductsPage({
                     <tr key={product.id}>
                       <td>
                         <div className="product-cell">
-                          {product.imageUrl ? (
-                            <img className="thumb" src={product.imageUrl} alt="" />
-                          ) : (
-                            <span className="thumb thumb--placeholder" aria-hidden="true">
-                              {product.name.charAt(0).toUpperCase()}
-                            </span>
-                          )}
+                          <ProductThumb name={product.name} imageUrl={product.imageUrl} />
                           <div className="product-cell__text">
                             <span className="product-cell__name">{product.name}</span>
                             <span className="product-cell__sku">{product.sku}</span>

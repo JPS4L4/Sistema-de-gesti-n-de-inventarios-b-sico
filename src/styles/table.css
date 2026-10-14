@@ -107,6 +107,7 @@
 
 /* ---------- Data table ---------- */
 .table-scroll {
+  max-width: 100%;
   overflow-x: auto;
 }
 
@@ -210,6 +211,7 @@ th[aria-sort='descending'] .sort-button {
 }
 
 .thumb--placeholder {
+  overflow: hidden;
   display: grid;
   place-items: center;
   background: var(--surface-2);
