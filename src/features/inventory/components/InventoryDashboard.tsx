@@ -10,6 +10,7 @@ import { useConfirm } from '../hooks/useConfirm'
 import { useExportCSV } from '../hooks/useExportCSV'
 import { MovementHistory } from './MovementHistory'
 import { useMovementHistory } from '../hooks/useMovementHistory'
+import { planEditMovements } from '../editMovements'
 import { useTheme } from '../hooks/useTheme'
 
 type ViewMode = 'home' | 'dashboard' | 'analytics'
@@ -306,7 +307,11 @@ export function InventoryDashboard() {
             onUpdate={(id, changes) => {
   const product = products.find((p) => p.id === id)
   updateProduct(id, changes)
-  record('update', id, product?.name ?? id, 'Datos del producto editados')
+  if (product) {
+    planEditMovements(product, changes).forEach(({ type, detail }) =>
+      record(type, id, product.name, detail)
+    )
+  }
   addToast('Producto actualizado', 'success')
 }}
             onRemove={async (id) => {
