@@ -19,14 +19,6 @@ const MOVEMENT_LABELS: Record<MovementType, string> = {
   update:    'Producto editado',
 }
 
-const MOVEMENT_ICONS: Record<MovementType, string> = {
-  add:       '➕',
-  remove:    '🗑️',
-  stock_in:  '📦',
-  stock_out: '📤',
-  update:    '✏️',
-}
-
 function timeAgo(date: Date): string {
   const seconds = Math.floor((Date.now() - date.getTime()) / 1000)
   if (seconds < 60)  return 'Hace un momento'
@@ -59,5 +51,5 @@ export function useMovementHistory() {
     setMovements([])
   }
 
-  return { movements, record, clearHistory, timeAgo, MOVEMENT_ICONS, MOVEMENT_LABELS }
+  return { movements, record, clearHistory, timeAgo, MOVEMENT_LABELS }
 }

@@ -1,5 +1,7 @@
 import { useState } from 'react'
-import { InventoryStats } from './InventoryStats'
+import { HomePage } from './HomePage'
+import { MovementsPage } from './MovementsPage'
+import { ReportsPage } from './ReportsPage'
 import { ProductsPage } from './ProductsPage'
 import { AlertTriangle } from 'lucide-react'
 import { useInventory } from '../hooks/useInventory'
@@ -8,7 +10,6 @@ import { useToast } from '../hooks/useToast'
 import { ConfirmDialog } from './confirmDialog'
 import { useConfirm } from '../hooks/useConfirm'
 import { useExportCSV } from '../hooks/useExportCSV'
-import { MovementHistory } from './MovementHistory'
 import { useMovementHistory } from '../hooks/useMovementHistory'
 import { planEditMovements } from '../editMovements'
 import { AppShell } from '../../../components/shell/AppShell'
@@ -29,7 +30,7 @@ export function InventoryApp({ user, theme, onToggleTheme, onLogout }: Inventory
   const { toasts, addToast, removeToast } = useToast()
   const { dialog, confirm, accept, cancel } = useConfirm()
   const { exportProducts } = useExportCSV()
-  const { movements, record, clearHistory, timeAgo, MOVEMENT_ICONS } = useMovementHistory()
+  const { movements, record, clearHistory, timeAgo, MOVEMENT_LABELS } = useMovementHistory()
 
   function handleQueryChange(value: string) {
     setQuery(value)
@@ -44,6 +45,16 @@ export function InventoryApp({ user, theme, onToggleTheme, onLogout }: Inventory
     if (!ok) return
     resetProducts()
     addToast('Datos de demostración restablecidos', 'success')
+  }
+
+  async function handleClearHistory() {
+    const ok = await confirm('Se borrarán todos los movimientos registrados en esta sesión.', {
+      title: 'Limpiar historial',
+      confirmLabel: 'Limpiar',
+    })
+    if (!ok) return
+    clearHistory()
+    addToast('Historial limpiado', 'success')
   }
 
   function handleAddProduct(data: Parameters<typeof addProduct>[0]) {
@@ -74,12 +85,13 @@ export function InventoryApp({ user, theme, onToggleTheme, onLogout }: Inventory
     )
   } else if (page === 'inicio') {
     content = (
-      <section>
-        <h1>Inicio</h1>
-        <p>
-          {summary.totalCount} unidades, {summary.lowStockCount} productos con stock bajo.
-        </p>
-      </section>
+      <HomePage
+        products={products}
+        summary={summary}
+        movements={movements}
+        movementLabels={MOVEMENT_LABELS}
+        timeAgo={timeAgo}
+      />
     )
   } else if (page === 'productos') {
     content = (
@@ -124,21 +136,10 @@ export function InventoryApp({ user, theme, onToggleTheme, onLogout }: Inventory
     )
   } else if (page === 'movimientos') {
     content = (
-      <MovementHistory
-        movements={movements}
-        onClear={clearHistory}
-        onClose={() => navigate('inicio')}
-        timeAgo={timeAgo}
-        icons={MOVEMENT_ICONS}
-      />
+      <MovementsPage movements={movements} labels={MOVEMENT_LABELS} timeAgo={timeAgo} onClear={handleClearHistory} />
     )
   } else {
-    content = (
-      <section>
-        <h1>Informes</h1>
-        <InventoryStats summary={summary} products={products} />
-      </section>
-    )
+    content = <ReportsPage products={products} />
   }
 
   return (

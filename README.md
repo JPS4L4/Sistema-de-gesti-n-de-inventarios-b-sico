@@ -1,75 +1,28 @@
-# React + TypeScript + Vite
+# Bodega: gestión de inventario
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Aplicación web para gestionar un inventario de productos: alta, edición y baja con validación,
+ajuste de stock (entradas y salidas), historial de movimientos, exportación a CSV e informes con
+gráficos. Tema claro y oscuro, adaptable a móvil.
 
-Currently, two official plugins are available:
+Hecha con React 19, TypeScript, Vite y Recharts. Los datos se guardan en el navegador
+(`localStorage`); la primera vez se cargan productos de demostración desde dummyjson.com.
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+## Scripts
 
-## React Compiler
+| Comando           | Qué hace                              |
+| ----------------- | ------------------------------------- |
+| `npm install`     | Instala las dependencias              |
+| `npm run dev`     | Servidor de desarrollo                |
+| `npm run build`   | Comprueba tipos y genera `dist/`      |
+| `npm run preview` | Sirve la compilación de producción    |
+| `npm test`        | Pruebas con Vitest                    |
+| `npm run lint`    | ESLint                                |
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+## Acceso de demostración
 
-## Expanding the ESLint configuration
+No hay servidor de autenticación: el acceso es simulado.
 
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
+- Usuario: `admin`
+- Contraseña: `1234`
 
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
-
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
-
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
-
-```
+Desde el menú de usuario se puede cerrar sesión o restablecer los datos de demostración.

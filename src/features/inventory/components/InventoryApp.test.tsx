@@ -166,3 +166,63 @@ describe('InventoryApp: productos', () => {
     expect(screen.getByText('1-10 de 13')).toBeInTheDocument()
   })
 })
+
+describe('InventoryApp: inicio, movimientos e informes', () => {
+  beforeEach(() => {
+    localStorage.clear()
+    localStorage.setItem('inventory-products', JSON.stringify(products))
+  })
+
+  it('el inicio resume el inventario y lista los productos con stock bajo', () => {
+    window.location.hash = '/inicio'
+    renderApp()
+
+    const kpis = screen.getByRole('region', { name: 'Indicadores' })
+    expect(within(kpis).getByText('12')).toBeInTheDocument()
+
+    const lowStock = screen.getByRole('region', { name: 'Stock bajo' })
+    expect(within(lowStock).getByText('Producto 03')).toBeInTheDocument() // agotado
+    expect(within(lowStock).getByText('Producto 02')).toBeInTheDocument()
+    expect(within(lowStock).queryByText('Producto 01')).not.toBeInTheDocument()
+  })
+
+  it('movimientos muestra el historial, permite filtrar y limpiarlo con confirmación', async () => {
+    window.location.hash = '/productos'
+    renderApp()
+
+    openRowMenu('Producto 02', 'Ajustar stock')
+    fireEvent.click(screen.getByRole('radio', { name: 'Salida' }))
+    fireEvent.click(screen.getByRole('button', { name: 'Aplicar ajuste' }))
+
+    fireEvent.click(screen.getByRole('link', { name: 'Movimientos' }))
+    await screen.findByRole('heading', { name: 'Movimientos', level: 1 })
+    const table = screen.getByRole('table')
+    expect(within(table).getByText('Salida de stock')).toBeInTheDocument()
+    expect(within(table).getByText('Producto 02')).toBeInTheDocument()
+    expect(within(table).getByText('-1 unidades')).toBeInTheDocument()
+
+    fireEvent.change(screen.getByLabelText('Filtrar por tipo'), { target: { value: 'stock_in' } })
+    expect(screen.getByText('Sin resultados')).toBeInTheDocument()
+    fireEvent.click(screen.getByRole('button', { name: 'Limpiar filtro' }))
+
+    fireEvent.click(screen.getByRole('button', { name: 'Limpiar historial' }))
+    const confirmation = await screen.findByRole('dialog', { name: 'Limpiar historial' })
+    fireEvent.click(within(confirmation).getByRole('button', { name: 'Limpiar' }))
+
+    await waitFor(() => expect(screen.getByText('Sin movimientos todavía')).toBeInTheDocument())
+  })
+
+  it('informes muestra los cuatro gráficos', () => {
+    window.location.hash = '/informes'
+    renderApp()
+
+    for (const title of [
+      'Productos con más stock',
+      'Valor por categoría',
+      'Distribución por categoría',
+      'Valor por producto',
+    ]) {
+      expect(screen.getByRole('heading', { name: title })).toBeInTheDocument()
+    }
+  })
+})
