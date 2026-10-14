@@ -94,6 +94,7 @@ export function useInventory() {
   // Útil para testing o botón "Resetear datos"
   function resetProducts() {
     localStorage.removeItem(STORAGE_KEY)
+    setError(null)
     setIsLoading(true)
     fetchProducts()
       .then(setProducts)

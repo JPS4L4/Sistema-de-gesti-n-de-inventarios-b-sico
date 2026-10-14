@@ -1,71 +1,17 @@
-import { useState, type FormEvent } from 'react'
-import { InventoryDashboard } from './features/inventory/components/InventoryDashboard'
+import { LoginScreen } from './features/auth/LoginScreen'
+import { useAuth } from './features/auth/useAuth'
+import { InventoryApp } from './features/inventory/components/InventoryApp'
+import { useTheme } from './features/inventory/hooks/useTheme'
 
 function App() {
-  const [isAuthenticated, setIsAuthenticated] = useState(false)
-  const [username, setUsername] = useState('')
-  const [password, setPassword] = useState('')
-  const [error, setError] = useState('')
+  const { user, login, logout } = useAuth()
+  // Theme lives here so the login screen also follows the saved preference
+  const { theme, toggleTheme } = useTheme()
 
-  const handleSubmit = (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault()
+  // The inventory app (and its data hooks) only mounts once there is a session
+  if (!user) return <LoginScreen onLogin={login} />
 
-    if (username.trim() === 'admin' && password === '1234') {
-      setIsAuthenticated(true)
-      setError('')
-      return
-    }
-
-    setError('Usuario o contraseña incorrectos')
-  }
-
-  return (
-    <div className={`app-shell ${isAuthenticated ? 'authenticated' : 'locked'}`}>
-      <div className={`dashboard-surface ${isAuthenticated ? '' : 'is-blurred'}`}>
-        <InventoryDashboard />
-      </div>
-
-      {!isAuthenticated && (
-        <div className="auth-overlay" role="dialog" aria-modal="true" aria-label="Inicio de sesión">
-          <div className="auth-card">
-            <p className="auth-badge">Acceso restringido</p>
-            <h2>Inicia sesión</h2>
-            <p className="auth-copy">Ingresa tus credenciales para ver el sistema de inventario.</p>
-
-            <form className="auth-form" onSubmit={handleSubmit}>
-              <label>
-                Usuario
-                <input
-                  type="text"
-                  value={username}
-                  onChange={(event) => setUsername(event.target.value)}
-                  autoComplete="username"
-                  placeholder="admin"
-                />
-              </label>
-
-              <label>
-                Contraseña
-                <input
-                  type="password"
-                  value={password}
-                  onChange={(event) => setPassword(event.target.value)}
-                  autoComplete="current-password"
-                  placeholder="1234"
-                />
-              </label>
-
-              {error ? <p className="auth-error">{error}</p> : null}
-
-              <button type="submit">Entrar</button>
-            </form>
-
-            <p className="auth-hint">Demo: usuario admin · contraseña 1234</p>
-          </div>
-        </div>
-      )}
-    </div>
-  )
+  return <InventoryApp user={user} theme={theme} onToggleTheme={toggleTheme} onLogout={logout} />
 }
 
 export default App
