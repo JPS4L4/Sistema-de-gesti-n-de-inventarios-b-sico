@@ -151,8 +151,8 @@ export function InventoryStats({ summary, products }: InventoryStatsProps) {
               <YAxis tick={{ fontSize: 10, fill: '#94a3b8' }} />
               <Tooltip
                 contentStyle={{ background: '#1e293b', border: 'none', borderRadius: 8, fontSize: 12 }}
-                labelFormatter={(v:any) => areaData[Number(v) - 1]?.name ?? v}
-                formatter={(v: any) => [`$${v.toLocaleString()}`, 'Valor']}
+                labelFormatter={(v) => areaData[Number(v) - 1]?.name ?? v}
+                formatter={(v) => [`$${Number(v).toLocaleString()}`, 'Valor']}
                 itemStyle={{ color: '#6366f1' }}
               />
               <Area

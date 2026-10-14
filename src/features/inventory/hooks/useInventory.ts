@@ -29,7 +29,9 @@ export function useInventory() {
       return []
     }
   })
-  const [isLoading, setIsLoading] = useState(true)
+  // Solo se consulta la API si al montar no había datos guardados
+  const [needsFetch] = useState(() => products.length === 0)
+  const [isLoading, setIsLoading] = useState(needsFetch)
   const [error, setError] = useState<string | null>(null)
 
   // Sincronizar a localStorage en cada cambio
@@ -39,17 +41,13 @@ export function useInventory() {
 
   // Cargar API solo si no hay datos guardados
   useEffect(() => {
-    const saved = localStorage.getItem(STORAGE_KEY)
-    if (saved && JSON.parse(saved).length > 0) {
-      setIsLoading(false)
-      return
-    }
+    if (!needsFetch) return
 
     fetchProducts()
       .then(setProducts)
       .catch(() => setError('No se pudieron cargar los productos.'))
       .finally(() => setIsLoading(false))
-  }, [])
+  }, [needsFetch])
 
   const summary = useMemo<InventorySummary>(() => {
     const totalValue = products.reduce((total, p) => total + p.price * p.stock, 0)

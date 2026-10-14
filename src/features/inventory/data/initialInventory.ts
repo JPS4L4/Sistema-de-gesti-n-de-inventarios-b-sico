@@ -1,14 +1,15 @@
-interface Product {
-  id: string
-  name: string
+import type { Product } from '../types'
+
+/** Forma del producto devuelto por dummyjson.com */
+interface ApiProduct {
+  id: number
+  title: string
   category: string
   price: number
   stock: number
-  supplier: string
+  brand: string
   sku: string
-  lastUpdated: string
 }
-
 
 export async function fetchProducts(): Promise<Product[]> {
   const techCategories = ['smartphones', 'laptops', 'tablets', 'mobile-accessories']
@@ -16,13 +17,13 @@ export async function fetchProducts(): Promise<Product[]> {
   const responses = await Promise.all(
     techCategories.map((cat) =>
       fetch(`https://dummyjson.com/products/category/${cat}?limit=5&select=title,price,stock,brand,category,sku`)
-        .then((res) => res.json())
+        .then((res) => res.json() as Promise<{ products: ApiProduct[] }>)
     )
   )
 
   const allItems = responses.flatMap((data) => data.products)
 
-  return allItems.map((item: any) => ({
+  return allItems.map((item) => ({
     id: `prod-${String(item.id).padStart(3, '0')}`,
     name: item.title,
     category: item.category,
